@@ -1,0 +1,33 @@
+[
+  {
+    "Author": "arbitrary-maker",
+    "Name": "Analog Keyboard Movement",
+    "InternalName": "AnalogKeyboardMovement",
+    "AssemblyVersion": "1.0.0.0",
+    "Description": "Uses an analog keyboard (via the Wooting Analog SDK) for FFXIV movement. Key depth chooses standing, walking or running, using your own in-game movement bindings. Diagonals become a smooth analog direction, and opposite keys pressed to a similar depth are both pressed. Configure with /analogmovement.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/arbitrary-maker/FFAnalogMovement",
+    "Tags": [
+      "movement",
+      "analog",
+      "keyboard",
+      "wooting",
+      "walk",
+      "run"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Walk and run with how far you press your movement keys on an analog keyboard.",
+    "AcceptsFeedback": true,
+    "DownloadLinkInstall": "https://github.com/arbitrary-maker/FFAnalogMovement/releases/download/v1.0.0/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/arbitrary-maker/FFAnalogMovement/releases/download/v1.0.0/latest.zip",
+    "DownloadLinkTesting": "https://github.com/arbitrary-maker/FFAnalogMovement/releases/download/v1.0.0/latest.zip",
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "LastUpdate": 1796454863,
+    "DownloadCount": 0
+  }
+]
