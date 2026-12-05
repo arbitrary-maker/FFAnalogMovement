@@ -12,6 +12,17 @@ It reads keys through the [Wooting Analog SDK](https://github.com/WootingKb/woot
 
 The plugin ships with the 64-bit Wooting Analog SDK library (v0.9.1), so nothing else needs to be downloaded.
 
+## Installing
+
+1. In game, type `/xlsettings` and open the **Experimental** tab.
+2. Under **Custom Plugin Repositories**, paste this URL into an empty row, click **+**, make sure it is ticked, then click **Save**:
+
+   ```
+   https://raw.githubusercontent.com/arbitrary-maker/FFAnalogMovement/main/repo.json
+   ```
+
+3. Open `/xlplugins`, search for **Analog Keyboard Movement** and install it. Dalamud keeps it updated from then on.
+
 ## Getting started
 
 1. Install and enable the plugin in Dalamud. It is active as soon as it is loaded; to turn it off, disable it in Dalamud.
@@ -75,6 +86,17 @@ dotnet build AnalogKeyboardMovement.slnx -c Release
 The packaged plugin is written to `AnalogKeyboardMovement/bin/x64/Release/AnalogKeyboardMovement/latest.zip`. To test a local build, add `AnalogKeyboardMovement/bin/x64/Release/AnalogKeyboardMovement.dll` under *Dev Plugin Locations* in `/xlsettings`, then enable it in `/xlplugins`.
 
 See [docs/how-it-works.md](docs/how-it-works.md) for the technical design.
+
+## Releasing
+
+Push a version tag:
+
+```
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+The [Release workflow](.github/workflows/release.yml) builds the plugin with that version, attaches `latest.zip` to a GitHub release, and commits an updated `repo.json` to `main`. Dalamud picks the new version up from the custom repository URL above. Don't edit `repo.json` by hand.
 
 ## License
 

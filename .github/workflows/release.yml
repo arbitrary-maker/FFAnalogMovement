@@ -1,0 +1,99 @@
+name: Release
+
+# Push a tag like v1.2.3 to publish a release. The workflow builds the plugin
+# with that version, attaches latest.zip to a GitHub release, and rewrites
+# repo.json on main so Dalamud custom repository users get the update.
+
+on:
+  push:
+    tags: [ 'v*.*.*' ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+
+  release:
+    runs-on: windows-2022
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v5
+
+    - name: Read version from tag
+      id: version
+      shell: pwsh
+      run: |
+        $tag = "${{ github.ref_name }}"
+        if ($tag -notmatch '^v(\d+\.\d+\.\d+(\.\d+)?)$') {
+          throw "Tag '$tag' must look like v1.2.3 or v1.2.3.4"
+        }
+        "version=$($Matches[1])" >> $env:GITHUB_OUTPUT
+
+    - name: Install .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Download Dalamud
+      shell: pwsh
+      run: |
+        Invoke-WebRequest -Uri https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile "$env:RUNNER_TEMP\dalamud.zip"
+        Expand-Archive -Force "$env:RUNNER_TEMP\dalamud.zip" "$env:AppData\XIVLauncher\addon\Hooks\dev"
+
+    - name: Build with dotnet
+      run: dotnet build AnalogKeyboardMovement.slnx --configuration Release -p:Version=${{ steps.version.outputs.version }}
+
+    - name: Copy package
+      shell: pwsh
+      run: |
+        $out = "AnalogKeyboardMovement\bin\x64\Release\AnalogKeyboardMovement"
+        New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\package" | Out-Null
+        Copy-Item "$out\latest.zip", "$out\AnalogKeyboardMovement.json" "$env:RUNNER_TEMP\package"
+
+    - name: Create GitHub release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      shell: pwsh
+      run: |
+        gh release create "${{ github.ref_name }}" "$env:RUNNER_TEMP\package\latest.zip" `
+          --title "${{ github.ref_name }}" --generate-notes --verify-tag
+
+    - name: Update repo.json on main
+      env:
+        GH_TOKEN: ${{ github.token }}
+      shell: pwsh
+      run: |
+        git fetch origin main
+        git checkout -B main origin/main
+
+        $repo = "${{ github.repository }}"
+        $tag = "${{ github.ref_name }}"
+        $manifest = Get-Content "$env:RUNNER_TEMP\package\AnalogKeyboardMovement.json" -Raw | ConvertFrom-Json -AsHashtable
+
+        # Sum downloads of latest.zip across all releases for the installer's count.
+        $downloads = gh api --paginate "repos/$repo/releases" --jq '.[].assets[] | select(.name == "latest.zip") | .download_count' |
+          Measure-Object -Sum
+        $downloadCount = [int]($downloads.Sum ?? 0)
+
+        $link = "https://github.com/$repo/releases/download/$tag/latest.zip"
+        $manifest["RepoUrl"] = "https://github.com/$repo"
+        $manifest["DownloadLinkInstall"] = $link
+        $manifest["DownloadLinkUpdate"] = $link
+        $manifest["DownloadLinkTesting"] = $link
+        $manifest["IsHide"] = $false
+        $manifest["IsTestingExclusive"] = $false
+        $manifest["LastUpdate"] = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+        $manifest["DownloadCount"] = $downloadCount
+
+        ConvertTo-Json -InputObject @($manifest) -Depth 10 | Set-Content repo.json -Encoding utf8NoBOM
+
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add repo.json
+        git commit -m "Update repo.json for $tag"
+        git push origin main
