@@ -1,0 +1,8 @@
+Wooting Analog SDK distributable
+
+The bundled wooting_analog_sdk_dist.dll is an unmodified binary from Wooting
+Analog SDK v0.9.1, licensed under the Mozilla Public License 2.0 (MPL-2.0).
+
+License: https://www.mozilla.org/MPL/2.0/
+Source code: https://github.com/WootingKb/wooting-analog-sdk/tree/v0.9.1
+Windows release archive: https://github.com/WootingKb/wooting-analog-sdk/releases/tag/v0.9.1
