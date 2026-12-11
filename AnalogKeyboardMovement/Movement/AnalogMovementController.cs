@@ -545,7 +545,11 @@ public sealed unsafe class AnalogMovementController : IDisposable
                 if (xPair && MathF.Abs(keyY) < walkThreshold)
                     keyMagnitude = MathF.Max(keyMagnitude, MathF.Max(rightward, leftward));
                 var stage = GetStage(keyMagnitude, configuration.WalkThreshold, configuration.RunThreshold);
-                var (x, y) = BuildMovementVector(keyX, keyY, stage);
+
+                // The direction angle is linear in the ratio of the two axis depths (see
+                // KeyDirection), not the angle of a depth vector: W 1.0 with D 0.5 is 22.5 degrees.
+                var (dirX, dirY) = KeyDirection(keyX, keyY);
+                var (x, y) = BuildMovementVector(dirX, dirY, stage);
                 TrackPlayerWalkToggle(inputData);
                 var physicalX = device->GamepadInputData.LeftStickX / FfxivStickRange;
                 var physicalY = device->GamepadInputData.LeftStickY / FfxivStickRange;
@@ -581,7 +585,7 @@ public sealed unsafe class AnalogMovementController : IDisposable
                 if (output is MovementOutput.Keys or MovementOutput.OppositeKeys)
                 {
                     drivingWalkState = ApplyWalkOverride(stage == MovementStage.Walk);
-                    snapshot = new MovementSnapshot(keyX, keyY, keyMagnitude, physicalX, physicalY, stage, output);
+                    snapshot = new MovementSnapshot(dirX, dirY, keyMagnitude, physicalX, physicalY, stage, output);
                     currentX = (int)MathF.Round(physicalX * 100f);
                     currentY = (int)MathF.Round(physicalY * 100f);
                     status = hasUnmappedBinding
@@ -594,7 +598,7 @@ public sealed unsafe class AnalogMovementController : IDisposable
 
                 if (stage == MovementStage.Idle)
                 {
-                    snapshot = new MovementSnapshot(keyX, keyY, keyMagnitude, physicalX, physicalY, stage);
+                    snapshot = new MovementSnapshot(dirX, dirY, keyMagnitude, physicalX, physicalY, stage);
                     currentX = (int)MathF.Round(physicalX * 100f);
                     currentY = (int)MathF.Round(physicalY * 100f);
                     status = hasUnmappedBinding
@@ -620,7 +624,7 @@ public sealed unsafe class AnalogMovementController : IDisposable
                 device->GamepadInputData.LeftStickY = ToFfxivAxis(y);
                 injectedMovement = true;
                 drivingWalkState = ApplyWalkOverride(stage == MovementStage.Walk);
-                snapshot = new MovementSnapshot(keyX, keyY, keyMagnitude, x, y, stage, output);
+                snapshot = new MovementSnapshot(dirX, dirY, keyMagnitude, x, y, stage, output);
                 currentX = (int)MathF.Round(x * 100f);
                 currentY = (int)MathF.Round(y * 100f);
 
@@ -799,7 +803,7 @@ public sealed unsafe class AnalogMovementController : IDisposable
 
     // An analog key is not a joystick: FFXIV only knows walking and running, so the key travel
     // picks a stage. The strongest single key decides the stage, and the thresholds never touch
-    // the direction, which always comes from every key at its full reading.
+    // the direction, which always comes from every key at its full reading (see KeyDirection).
     public static MovementStage GetStage(float keyMagnitude, float walkThreshold, float runThreshold)
     {
         if (keyMagnitude <= 0f)
@@ -870,15 +874,30 @@ public sealed unsafe class AnalogMovementController : IDisposable
         }
     }
 
+    // Unit direction (+X right, +Y forward) from the two axis depths. Within each 45-degree
+    // sector the angle away from the deeper key's axis is 45 degrees times lighter / deeper:
+    // equal depths give exactly 45, half depth gives 22.5, and a key at rest adds nothing.
+    public static (float X, float Y) KeyDirection(float keyX, float keyY)
+    {
+        var ax = MathF.Abs(keyX);
+        var ay = MathF.Abs(keyY);
+        if (ax == 0f && ay == 0f)
+            return (0f, 0f);
+
+        var degreesFromForward = ax <= ay ? 45f * (ax / ay) : 90f - (45f * (ay / ax));
+        var radians = degreesFromForward * (MathF.PI / 180f);
+        return (MathF.Sign(keyX) * MathF.Sin(radians), MathF.Sign(keyY) * MathF.Cos(radians));
+    }
+
     // The stick always gets a full tilt in the key direction; walking or running is chosen
     // through FFXIV's Run/Walk toggle instead of the stick length.
-    public static (float X, float Y) BuildMovementVector(float keyX, float keyY, MovementStage stage)
+    public static (float X, float Y) BuildMovementVector(float dirX, float dirY, MovementStage stage)
     {
-        var length = MathF.Sqrt((keyX * keyX) + (keyY * keyY));
+        var length = MathF.Sqrt((dirX * dirX) + (dirY * dirY));
         if (stage == MovementStage.Idle || length == 0f)
             return (0f, 0f);
 
-        return (keyX / length, keyY / length);
+        return (dirX / length, dirY / length);
     }
 
     private bool ApplyWalkOverride(bool walk)

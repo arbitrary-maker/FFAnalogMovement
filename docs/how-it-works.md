@@ -40,7 +40,7 @@ Editing the game's stored key state directly was tried and rejected: the keyboar
 6. **Output mode.**
    * *None*: Idle.
    * *OppositeKeys*: any axis is paired.
-   * *Stick*: both axes active. A full-length stick vector in the key direction is written to the pad; FFXIV gives the stick priority over keyboard movement.
+   * *Stick*: both axes active. The direction (`KeyDirection`) is not the angle of the (X, Y) depth vector: within each 45-degree sector, the angle away from the deeper axis is 45° × lighter / deeper, so X = Y/2 gives 22.5° and X = Y gives 45°. A full-length stick vector in that direction is written to the pad; FFXIV gives the stick priority over keyboard movement.
    * *Keys*: one axis active. FFXIV's own keyboard movement runs.
 7. **Deliver keys** (`SyncDeliveredKeys`). Unless Idle, every analog movement key at or past walk, or paired, is pressed in the game; all others are released. Lighter keys still steer the stick direction but are not pressed, because a digital press would add a full-speed move or cancel its opposite. Synthesised messages use the key's scan code and become `WM_SYSKEY*` with the context bit when Alt is held, matching what Windows sends.
 8. **Run/Walk toggle.** While moving, `Control.IsWalking` is set from the stage. The player's own value is saved when the plugin takes over and restored when movement stops. Pressing the game's Run/Walk keybind during that time flips the saved value.

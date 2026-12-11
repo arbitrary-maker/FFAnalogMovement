@@ -1,6 +1,6 @@
 # Analog Keyboard Movement
 
-A Dalamud plugin for Final Fantasy XIV that lets an analog keyboard control movement. How far you press your movement keys decides whether you stand, walk or run, and diagonals become a smooth analog direction. It uses your own in-game movement bindings, so there is nothing to rebind.
+A Dalamud plugin for Final Fantasy XIV that lets an analog keyboard control movement. How far you press your movement keys decides whether you stand, walk or run, and the balance between two keys steers the diagonal. It uses your own in-game movement bindings, so there is nothing to rebind.
 
 It reads keys through the [Wooting Analog SDK](https://github.com/WootingKb/wooting-analog-sdk), so it works with any keyboard the SDK supports.
 
@@ -47,10 +47,10 @@ The markers on the walk/run slider show each key you are pressing, and the purpl
 
 ## How movement works
 
-* **Direction** comes from every movement key at its full depth, including keys pressed less than the keyboard's actuation point.
+* **Direction** comes from every movement key at its full depth, including keys pressed less than walk or the keyboard's actuation point. The angle away from the deeper key is 45 degrees times the lighter key's depth divided by the deeper key's: W fully with D halfway is 22.5 degrees, both equally deep is exactly 45.
 * **Speed** comes from the deepest key: below walk you stand, then you walk, then you run. The plugin sets FFXIV's Run/Walk toggle for you while you move, and puts your own setting back when you let go.
 * **One direction** (for example only W, or only A): your keys are pressed in the game as normal keyboard movement.
-* **Diagonals** (for example W and D): sent as a full left-stick tilt in the exact direction of your keys.
+* **Diagonals** (for example W and D): sent as a full left-stick tilt in that direction.
 * **Opposite keys** (for example A and D): if they are paired, both are pressed. If one is much deeper than the other, only the deeper one counts.
 
 Bindings with modifiers are matched the way the game matches them: with Alt held, A counts for an Alt+A binding rather than a plain A binding.

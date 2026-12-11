@@ -7,7 +7,7 @@
     <Author>arbitrary-maker</Author>
     <Name>Analog Keyboard Movement</Name>
     <Punchline>Walk and run with how far you press your movement keys on an analog keyboard.</Punchline>
-    <Description>Uses an analog keyboard (via the Wooting Analog SDK) for FFXIV movement. Key depth chooses standing, walking or running, using your own in-game movement bindings. Diagonals become a smooth analog direction, and opposite keys pressed to a similar depth are both pressed. Configure with /analogmovement.</Description>
+    <Description>Uses an analog keyboard (via the Wooting Analog SDK) for FFXIV movement. Key depth chooses standing, walking or running, using your own in-game movement bindings. The balance between two keys steers the diagonal, and opposite keys pressed to a similar depth are both pressed. Configure with /analogmovement.</Description>
     <RepoUrl>https://github.com/arbitrary-maker/FFAnalogMovement</RepoUrl>
     <Tags>movement;analog;keyboard;wooting;walk;run</Tags>
   </PropertyGroup>
