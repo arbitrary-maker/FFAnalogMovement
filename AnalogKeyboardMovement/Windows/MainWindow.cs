@@ -187,9 +187,8 @@ public class MainWindow : Window
         ImGui.SameLine();
         ImGui.TextColored(RunColor, $"   Run from {run * 100f:0}% travel");
         ImGui.SameLine();
-        ImGui.TextColored(KeyColor, $"   Speed from {keyMagnitude * 100f:0}%");
-        ImGui.SameLine();
-        ImGui.TextColored(OppositeColor, $"   Pair ±{pairRange * 100f:0}%");
+        // Last, because it changes every frame while keys move and would shift anything after it.
+        ImGui.TextColored(KeyColor, $"   Depth {keyMagnitude * 100f:0}%");
     }
 
     private Vector4 DepthColor(float depth, bool modifiersMatch)
